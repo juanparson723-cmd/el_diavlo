@@ -1,0 +1,273 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Reciclaje Inteligente - Inicio</title>
+
+    <style>
+
+        .flash-message {
+             position: absolute;
+             top: -55px;
+             left: 0;
+             width: 100%;
+             background: #ffdddd;
+             color: #900;
+             padding: 10px;
+             border-radius: 8px;
+             font-weight: bold;
+             text-align: center;
+             z-index: 10;
+             animation: fadeIn 0.4s ease;
+        }
+
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(-5px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        body {
+            margin: 0;
+            padding: 0;
+            height: 100vh;
+            background: #f5fff0;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            overflow: hidden;
+            font-family: Arial, sans-serif;
+
+            background-image: url('/static/menu.jpg');
+            background-size: 1400px 645px ;       
+            background-position: center;  
+            background-repeat: no-repeat; 
+
+            z-index: -1;
+        }
+
+
+        #introGif {
+            position: fixed;
+            top: 0; left: 0;
+            width: 100%;
+            height: 100%;
+            background: white;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            z-index: 999;
+            transition: opacity 1.5s ease;
+        }
+
+        #introGif img {
+            width: 350px;
+        }
+
+
+        .login-wrapper {
+            position: relative;
+            z-index: 5;
+            opacity: 0;
+            transition: opacity 1s ease;
+        }
+
+        .login-container {
+            width: 350px;
+            padding: 35px;
+            background: white;
+            border-radius: 15px;
+            text-align: center;
+            box-shadow: 0 0 25px rgba(0,0,0,0.35);
+            transform: scale(0.85);
+            transition: transform 0.4s ease, box-shadow 0.4s ease;
+            position:relative;
+        }
+
+        .login-wrapper:hover .login-container {
+            transform: scale(1);
+            box-shadow: 0 0 35px rgba(0,0,0,0.45);
+        }
+
+        input {
+            width: 100%;
+            padding: 12px;
+            margin: 10px 0;
+            border-radius: 8px;
+            border: 1px solid #ccc;
+        }
+
+        button {
+            width: 100%;
+            padding: 12px;
+            margin-top: 10px;
+            border: none;
+            border-radius: 10px;
+            font-size: 17px;
+            cursor: pointer;
+            font-weight: bold;
+            transition: 0.3s;
+        }
+
+        .btn-login { background: #1ccf4b; color: white; }
+        .btn-login:hover { background: #18b040; }
+
+        .btn-guest { background: #f4a236; color: white; }
+        .btn-guest:hover { background: #db8e2f; }
+
+        .btn-register { background: #3aa8ff; color: white; }
+        .btn-register:hover { background: #1f8be0; }
+
+
+        .leaf {
+            position: fixed;
+            top: -50px;
+            font-size: 40px;
+            opacity: 0.9;
+            animation: fall 6s linear infinite;
+            pointer-events: none;
+            z-index: 1;
+        }
+
+        @keyframes fall {
+            0% { transform: translateY(-100px) rotate(0deg); }
+            100% { transform: translateY(110vh) rotate(360deg); }
+        }
+
+
+        .cover-leaf {
+            position: absolute;
+            font-size: 45px;
+            opacity: 0.95;
+            top: 50%;
+            transform: translateY(-50%);
+            transition: transform 0.6s ease;
+            pointer-events: none;
+        }
+
+        .leaf-left { left: 50%; transform: translate(-120px, -50%); }
+        .leaf-right { right: 50%; transform: translate(120px, -50%); }
+
+        .login-wrapper:hover .leaf-left {
+            transform: translate(-260px, -50%) rotate(-25deg);
+        }
+
+        .login-wrapper:hover .leaf-right {
+            transform: translate(260px, -50%) rotate(25deg);
+        }
+
+
+        .modal-bg {
+            position: fixed;
+            top: 0; left: 0;
+            width: 100%; height: 100%;
+            background: rgba(0,0,0,0.45);
+            display: none;
+            justify-content: center;
+            align-items: center;
+            z-index: 20;
+        }
+
+        .modal {
+            width: 350px;
+            background: #ffffff;
+            padding: 25px;
+            border-radius: 15px;
+            box-shadow: 0 0 25px rgba(0,0,0,0.45);
+            animation: pop 0.3s ease;
+        }
+
+        @keyframes pop {
+            0% { transform: scale(0.7); opacity: 0; }
+            100% { transform: scale(1); opacity: 1; }
+        }
+
+        .close-btn {
+            background: crimson;
+            color: white;
+        }
+
+        .close-btn:hover { background: rgb(194, 3, 3); }
+
+    </style>
+</head>
+<body>
+
+  
+    <div id="introGif">
+        <img src="/static/lo.gif">
+    </div>
+
+    <div class="login-wrapper" id="loginWrapper">
+
+        <div class="cover-leaf leaf-left">🍂</div>
+        <div class="cover-leaf leaf-right">🍁</div>
+
+        <div class="login-container">
+            <h2>Reciclaje Inteligente</h2>
+
+                {% with messages = get_flashed_messages() %}
+                    {% if messages %}
+                        <div class="flash-message">
+                            {{ messages[0] }}
+                        </div>
+                    {% endif %}
+                {% endwith %}
+
+
+            <form method="POST" action="/login">
+                <input type="text" name="usuario" placeholder="Usuario" required>
+                <input type="password" name="password" placeholder="Contraseña" required>
+                <button type="submit" class="btn-login">Iniciar Sesión</button>
+            </form>
+
+            <button class="btn-guest" onclick="window.location.href='/invitado'">
+                Continuar como invitado
+            </button>
+
+            <button class="btn-register" onclick="openRegister()">
+                Registrarte
+            </button>
+        </div>
+    </div>
+
+
+    <div class="modal-bg" id="modalRegister">
+        <div class="modal">
+            <h3>Crear cuenta</h3>
+
+          <form method="POST" action="/register">
+               <input type="text" name="usuario" placeholder="Usuario" required>
+               <input type="password" name="password" placeholder="Contraseña" required>
+
+               <button class="btn-login" type="submit">Registrar</button>
+               <button type="button" class="close-btn" onclick="closeRegister()">Cancelar</button>
+            </form>
+        </div>
+    </div>
+
+
+    <script>
+        
+        setTimeout(() => {
+            const gif = document.getElementById("introGif");
+            gif.style.opacity = "0";
+
+            setTimeout(() => {
+                gif.style.display = "none";
+                document.getElementById("loginWrapper").style.opacity = "1";
+            }, 1500);
+
+        }, 3000); 
+
+        function openRegister() {
+            document.getElementById("modalRegister").style.display = "flex";
+        }
+        function closeRegister() {
+            document.getElementById("modalRegister").style.display = "none";
+        }
+    </script>
+
+</body>
+</html>

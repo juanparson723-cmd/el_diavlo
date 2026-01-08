@@ -1,0 +1,90 @@
+{% extends "base.html" %}
+
+{% block extra_css %}
+<style>
+/* Fondo de sección */
+.section-bg {
+    min-height: 100vh;
+    padding: 160px 60px;
+    background-size: cover;
+    background-position: center;
+    background-attachment: fixed;
+    position: relative;
+}
+
+/* Sombra para que no se pierda el texto */
+.section-bg::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: rgba(0, 0, 0, 0.45);
+    z-index: 0;
+}
+
+/* Contenido real */
+.section-content {
+    position: relative;
+    z-index: 1;
+    color: #eaffea;
+    max-width: 900px;
+}
+
+/* Media */
+.media {
+    margin-top: 50px;
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+    gap: 30px;
+}
+
+.media img,
+.media video {
+    width: 100%;
+    border-radius: 16px;
+    box-shadow: 0 12px 30px rgba(0,0,0,0.35);
+}
+</style>
+{% endblock %}
+
+{% block content %}
+
+    <div class="section-bg"
+         style="background-image: url('{{ url_for('static', filename='cosa3.jpg') }}');">
+    <div class="section-content">
+   
+<h1 class="fade-in">Tipos de materiales reciclables</h1>
+
+<p class="fade-up">
+1.Papel y Cartón: Periódicos, revistas, folletos, cajas de cartón.
+</p>
+<p class="fade-up">
+2.Plástico: Botellas de bebidas (PET), envases de detergentes (HDPE), bolsas y envoltorios.
+</p>
+<p class="fade-up">
+3.Vidrio: Botellas y frascos de alimentos y bebidas.
+</p>
+<p class="fade-up">
+4.Metales: Latas de bebidas (aluminio) y latas de conservas (acero).
+</p>
+<p class="fade-up">
+5.Orgánicos: Restos de comida, residuos de jardinería (para compostaje o biogás).
+</p>
+<p class="fade-up">
+6.Aparatos Electrónicos (E-waste): Teléfonos, ordenadores, pilas y baterías.
+</p>
+<p class="fade-up">
+7.Textiles: Ropa, sábanas, toallas.
+</p>
+
+<section class="media">
+
+    <img src="{{ url_for('static', filename='5.jpg') }}"
+         class="fade-right"
+         alt="IA imagen 2">
+
+    <video controls class="fade-up">
+        <source src="{{ url_for('static', filename='6.mp4') }}" type="video/mp4">
+    </video>
+
+</section>
+{% endblock %}

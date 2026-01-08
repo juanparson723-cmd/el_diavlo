@@ -1,0 +1,149 @@
+{% extends "base.html" %}
+
+{% block title %}Tu huella ecológica{% endblock %}
+
+{% block content %}
+
+<h1 class="fade-in">🌱 Tu huella ecológica</h1>
+
+<p class="fade-up">
+La huella ecológica mide el impacto que nuestras acciones diarias tienen 
+sobre el planeta. Reducirla ayuda a mejorar la calidad de vida y proteger 
+nuestro entorno asi como para poder ser una sociedad mas limpia.
+</p>
+
+<section class="section fade-up">
+    <h2>¿Por qué es importante?</h2>
+    <p>
+        Conocer nuestra huella ecológica nos permite tomar decisiones más 
+        responsables sobre el consumo de agua, energía y manejo de residuos.
+    </p>
+</section>
+
+<section class="section fade-up">
+    <a href="https://calculadora-co2.climatehero.org/"
+       target="_blank"
+       class="btn-green">
+       🌍 Consulta tu huella de carbono aquí
+    </a>
+</section>
+
+<hr class="soft-divider">
+
+
+<section class="section fade-up">
+    <h2>🚨 Denuncia ambiental en Chimalhuacán</h2>
+    <p>
+        Reporta problemas ambientales.  
+        <strong>Las denuncias no pueden modificarse.</strong>
+    </p>
+</section>
+
+<section class="section fade-up">
+    <h3>📍 Ubicación del municipio</h3>
+    <div class="map-container">
+        <iframe
+            src="https://www.google.com/maps?q=Chimalhuacán,Estado+de+México&output=embed"
+            loading="lazy">
+        </iframe>
+    </div>
+</section>
+
+
+<section class="section fade-up">
+    <h3>denuncias</h3>
+
+    <form method="POST" action="/denuncia">
+
+        <label>Tipo</label>
+        <select name="tipo" required>
+            <option value="Quema de basura">Quema de basura</option>
+            <option value="Espacio sucio">Espacio sucio</option>
+            <option value="Contaminación de agua">Contaminación de agua</option>
+            <option value="Otro">Otro</option>
+        </select>
+
+        <label id="detalleLabel" style="display:none;">Describe la denuncia</label>
+        <textarea name="detalle" id="detalle" style="display:none;"></textarea>
+
+        <label>Dirección del problema</label>
+        <input type="text" name="direccion" required>
+
+        <label>Prioridad</label>
+        <select name="prioridad" required>
+            <option value="baja">🟢 Baja</option>
+            <option value="media">🟡 Media</option>
+            <option value="alta">🔴 Alta</option>
+        </select>
+
+        <label>Contacto (opcional)</label>
+        <input type="text" name="contacto" placeholder="Correo o teléfono">
+
+        <button type="submit" class="btn-green">
+            Enviar denuncia
+        </button>
+    </form>
+</section>
+
+
+<section class="section fade-up">
+    <h3>📊 Denuncias registradas</h3>
+
+    <table style="width:100%; border-collapse:collapse;">
+        <thead>
+            <tr style="background:#4caf50;color:white;">
+                <th>Tipo</th>
+                <th>Detalle</th>
+                <th>Dirección</th>
+                <th>Prioridad</th>
+                <th>Contacto</th>
+                <th>Fecha</th>
+            </tr>
+        </thead>
+
+        <tbody>
+        {% for d in denuncias %}
+            <tr style="background:#f9f9f9;">
+                <td>{{ d.tipo }}</td>
+                <td>{{ d.detalle }}</td>
+                <td>{{ d.direccion }}</td>
+                <td>
+                    {% if d.prioridad == "alta" %}🔴 Alta
+                    {% elif d.prioridad == "media" %}🟡 Media
+                    {% else %}🟢 Baja{% endif %}
+                </td>
+                <td>{{ d.contacto }}</td>
+                <td>{{ d.fecha }}</td>
+            </tr>
+        {% else %}
+            <tr>
+                <td colspan="6" style="text-align:center;">
+                    Aún no hay denuncias registradas
+                </td>
+            </tr>
+        {% endfor %}
+        </tbody>
+    </table>
+</section>
+
+
+<script>
+document.getElementById("tipoDenuncia").addEventListener("change", function () {
+    const detalle = document.getElementById("detalle");
+    const label = document.getElementById("detalleLabel");
+
+    if (this.value === "Otro") {
+        detalle.style.display = "block";
+        label.style.display = "block";
+        detalle.required = true;
+    } else {
+        detalle.style.display = "none";
+        label.style.display = "none";
+        detalle.required = false;
+    }
+});
+</script>
+
+{% endblock %}
+
+

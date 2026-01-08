@@ -1,0 +1,100 @@
+{% extends "base.html" %}
+
+{% block extra_css %}
+<style>
+/* Fondo de sección */
+.section-bg {
+    min-height: 100vh;
+    padding: 160px 60px;
+    background-size: cover;
+    background-position: center;
+    background-attachment: fixed;
+    position: relative;
+}
+
+/* Sombra para que no se pierda el texto */
+.section-bg::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: rgba(0, 0, 0, 0.45);
+    z-index: 0;
+}
+
+/* Contenido real */
+.section-content {
+    position: relative;
+    z-index: 1;
+    color: #eaffea;
+    max-width: 900px;
+}
+
+/* Media */
+.media {
+    margin-top: 50px;
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+    gap: 30px;
+}
+
+.media img,
+.media video {
+    width: 100%;
+    border-radius: 16px;
+    box-shadow: 0 12px 30px rgba(0,0,0,0.35);
+}
+</style>
+{% endblock %}
+
+{% block content %}
+
+    <div class="section-bg"
+         style="background-image: url('{{ url_for('static', filename='cosa2.jpg') }}');">
+    <div class="section-content">
+   
+<h1 class="fade-in">Características del reciclaje inteligente</h1>
+
+<p class="fade-up">
+1.Integración Tecnológica (IA y IoT): 
+Utiliza Inteligencia Artificial para la clasificación 
+precisa de residuos y el Internet de las Cosas (IoT) 
+mediante sensores en contenedores que miden el nivel de llenado.
+</p>
+<p class="fade-up">
+2.Optimización de Recogida: 
+Los datos en tiempo real permiten generar
+rutas de recogida optimizadas,
+reduciendo costes, combustible y emisiones.
+</p>
+<p class="fade-up">
+3.Clasificación de Alta Precisión: 
+Emplea visión artificial y robótica
+para separar materiales de forma rápida
+y con muy baja tasa de error.
+</p>
+<p class="fade-up">
+4.Análisis de Datos: 
+Recopila y analiza grandes volúmenes de datos  
+sobre los patrones de residuos para mejorar
+la planificación y la toma de decisiones.
+</p>
+<p class="fade-up">
+5.Fomento de la Economía Circular: 
+Su objetivo es maximizar la recuperación de materiales
+y minimizar los residuos destinados a vertederos, 
+impulsando la sostenibilidad.
+</p>
+
+<section class="media">
+
+    <img src="{{ url_for('static', filename='1.jpg') }}"
+         class="fade-left"
+         alt="IA imagen 1">
+
+
+    <video controls class="fade-up">
+        <source src="{{ url_for('static', filename='3.mp4') }}" type="video/mp4">
+    </video>
+
+</section>
+{% endblock %}

@@ -1,0 +1,79 @@
+{% extends "base.html" %}
+
+{% block extra_css %}
+<style>
+
+.section-bg {
+    min-height: 100vh;
+    padding: 160px 60px;
+    background-size: cover;
+    background-position: center;
+    background-attachment: fixed;
+    position: relative;
+}
+
+
+.section-bg::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: rgba(0, 0, 0, 0.45);
+    z-index: 0;
+}
+
+
+.section-content {
+    position: relative;
+    z-index: 1;
+    color: #eaffea;
+    max-width: 900px;
+}
+
+
+.media {
+    margin-top: 50px;
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+    gap: 30px;
+}
+
+.media img,
+.media video {
+    width: 100%;
+    border-radius: 16px;
+    box-shadow: 0 12px 30px rgba(0,0,0,0.35);
+}
+</style>
+{% endblock %}
+
+{% block content %}
+
+    <div class="section-bg"
+         style="background-image: url('{{ url_for('static', filename='cosa4.jpg') }}');">
+    <div class="section-content">
+   
+<h1 class="fade-in">Ejemplos de reciclaje inteligente</h1>
+
+<p class="fade-up">
+1.Recojer:Sensores IoT.Optimizar Rutas: Avisan cuándo vaciar los contenedores llenos, ahorrando combustible.
+</p>
+<p class="fade-up">
+2.Clasificación:IA.Separación Precisa: Identifican y separan diferentes tipos de plástico y metal a gran velocidad en la planta
+</p>
+<p class="fade-up">
+3.Gestión:Análisis.Planificación: Predicen la cantidad de residuos futuros para organizar mejor el personal y los vehículos.
+</p>
+
+
+<section class="media">
+
+    <img src="{{ url_for('static', filename='7.jpg') }}"
+         class="fade-left"
+         alt="IA imagen 1">
+
+    <video controls class="fade-up">
+        <source src="{{ url_for('static', filename='9.mp4') }}" type="video/mp4">
+    </video>
+
+</section>
+{% endblock %}

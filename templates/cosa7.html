@@ -1,0 +1,316 @@
+{% extends "base.html" %}
+
+{% block content %}
+
+<!-- CONTENEDOR PRINCIPAL -->
+<div class="cosa7-bg">
+  <div class="cosa7-contenedor" id="contenido"></div>
+</div>
+
+<!-- Chart.js -->
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+<style>
+/* Fondo SOLO para cosa7 */
+.cosa7-bg {
+  background-image: url("{{ url_for('static', filename='cosa5.jpg') }}");
+  background-size: cover;
+  background-position: center;
+  min-height: calc(100vh - 80px); /* respeta navbar */
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  padding: 40px 0;
+}
+
+/* Caja principal */
+.cosa7-contenedor {
+  background: rgba(0,0,0,0.65);
+  padding: 30px;
+  border-radius: 20px;
+  color: white;
+  max-width: 720px;
+  width: 90%;
+  animation: fadeIn 1s ease;
+}
+
+/* Texto */
+.cosa7-contenedor h1,
+.cosa7-contenedor h2,
+.cosa7-contenedor h3 {
+  text-align: center;
+}
+
+/* Preguntas */
+.pregunta {
+  margin-bottom: 15px;
+}
+
+/* Botón */
+.cosa7-contenedor button {
+  background: #4CAF50;
+  border: none;
+  padding: 10px 18px;
+  border-radius: 10px;
+  color: white;
+  cursor: pointer;
+  font-size: 16px;
+  display: block;
+  margin: 20px auto 0;
+}
+
+.cosa7-contenedor button:hover {
+  background: #45a049;
+}
+
+/* Gráfica */
+canvas {
+  margin-top: 20px;
+  animation: grow 1s ease;
+}
+
+/* Video */
+video {
+  width: 100%;
+  margin-top: 20px;
+  border-radius: 12px;
+}
+
+/* Animaciones */
+@keyframes fadeIn {
+  from { opacity: 0; transform: translateY(20px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes grow {
+  from { transform: scale(0.85); opacity: 0; }
+  to { transform: scale(1); opacity: 1; }
+}
+
+
+.pregunta {
+    background: rgba(0, 0, 0, 0.35); /* NO blanco */
+    backdrop-filter: blur(6px);
+    padding: 22px 28px;
+    margin: 28px auto;
+    border-radius: 16px;
+    max-width: 720px;
+    box-shadow: 0 10px 30px rgba(0,0,0,0.25);
+}
+
+
+.pregunta p {
+    font-size: 20px;
+    font-weight: 600;
+    margin-bottom: 16px;
+    color: #e8f5e9; 
+}
+
+/* Contenedor de opciones */
+.opciones {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+}
+
+.opciones label {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    font-size: 17px;
+    cursor: pointer;
+    color: #ffffff; /* blanco */
+    padding: 10px 14px;
+    border-radius: 10px;
+    transition: 0.2s;
+}
+
+/* Hover */
+.opciones label:hover {
+    background: rgba(76, 175, 80, 0.25);
+}
+
+/* Radio visible */
+.opciones input[type="radio"] {
+    transform: scale(1.3);
+    accent-color: #66bb6a;
+}
+
+
+</style>
+
+<script>
+const contenido = document.getElementById("contenido");
+
+// 🔒 Bloqueo: solo una vez
+const resultadoGuardado = localStorage.getItem("resultadoHuella");
+
+if (resultadoGuardado) {
+  mostrarResultado(JSON.parse(resultadoGuardado));
+} else {
+  mostrarEncuesta();
+}
+
+function mostrarEncuesta() {
+  contenido.innerHTML = `
+    <h1>Huella hacia el futuro</h1>
+    <h2>¿Qué tanto sabes reciclar?</h2>
+
+    <form id="encuesta">
+      <div class="pregunta">
+        <p>1. ¿Separás la basura en casa?</p>
+        <label><input type="radio" name="p1" value="1"> Siempre</label><br>
+        <label><input type="radio" name="p1" value="0"> A veces</label><br>
+        <label><input type="radio" name="p1" value="-1"> Nunca</label>
+      </div>
+
+      <div class="pregunta">
+        <p>2. ¿Lavas los envases antes de reciclar?</p>
+        <label><input type="radio" name="p2" value="1"> Sí</label><br>
+        <label><input type="radio" name="p2" value="0"> A veces</label><br>
+        <label><input type="radio" name="p2" value="-1"> No</label>
+      </div>
+
+      <div class="pregunta">
+        <p>3. ¿Sabes qué materiales son reciclables?</p>
+        <label><input type="radio" name="p3" value="1"> Sí</label><br>
+        <label><input type="radio" name="p3" value="0"> Más o menos</label><br>
+        <label><input type="radio" name="p3" value="-1"> No</label>
+      </div>
+
+      <div class="pregunta">
+        <p>4. ¿Que haces con las pilas usadas?</p>
+        <label><input type="radio" name="p4" value="1"> las llevo a la zona de reciclaje </label><br>
+        <label><input type="radio" name="p4" value="0"> las guardo para despues </label><br>
+        <label><input type="radio" name="p4" value="-1"> las tiro con la basura normla </label>
+      </div>
+
+      <div class="pregunta">
+        <p>5. ¿Reutilizas enbases antes de labarlos?</p>
+        <label><input type="radio" name="p5" value="1"> Frecuentemente </label><br>
+        <label><input type="radio" name="p5" value="0"> Aveces </label><br>
+        <label><input type="radio" name="p5" value="-1"> No lo hago </label>
+      </div>
+
+      <div class="pregunta">
+        <p>6.¿Cierras la llave mientras te lavas los dientes?</p>
+        <label><input type="radio" name="p6" value="1"> si </label><br>
+        <label><input type="radio" name="p6" value="0"> aveces </label><br>
+        <label><input type="radio" name="p6" value="-1"> no </label>
+      </div>
+
+
+      <div class="pregunta">
+        <p>7.¿Que haces con el aceite de cocina usado?</p>
+        <label><input type="radio" name="p7" value="1"> Lo llevo al reciclaje </label><br>
+        <label><input type="radio" name="p7" value="0"> lo guardo </label><br>
+        <label><input type="radio" name="p7" value="-1"> Lo tiro </label>
+       </div>
+
+      <div class="pregunta">
+        <p>8.¿Compras productos con poco empaque?</p>
+        <label><input type="radio" name="p8" value="1"> siempre que puedo </label><br>
+        <label><input type="radio" name="p8" value="0"> No mucho </label><br>
+        <label><input type="radio" name="p8" value="-1"> No </label>
+      </div>
+
+
+      <div class="pregunta">
+        <p>9.¿Separas bien tus residuos?</p>
+        <label><input type="radio" name="p9" value="1"> si </label><br>
+        <label><input type="radio" name="p9" value="0"> aveces </label><br>
+        <label><input type="radio" name="p9" value="-1"> no </label>
+      </div>
+
+
+      <div class="pregunta">
+        <p>10.¿Utilizas bolsas reutilisables?</p>
+        <label><input type="radio" name="p10" value="1"> si </label><br>
+        <label><input type="radio" name="p10" value="0"> aveces </label><br>
+        <label><input type="radio" name="p10" value="-1"> no </label>
+      </div>
+
+      <button type="button" onclick="evaluar()">Ver resultado</button>
+    </form>
+  `;
+}
+
+function evaluar() {
+  let total = 0;
+  const preguntas = ["p1","p2","p3","p4","p5","p6","p7","p8","p9","p10"];
+
+
+  for (let p of preguntas) {
+    const r = document.querySelector(`input[name="${p}"]:checked`);
+    if (!r) {
+      alert("Contesta todas las preguntas");
+      return;
+    }
+    total += parseInt(r.value);
+  }
+
+  const max = 10;
+  const porcentaje = Math.round(((total + max) / (2 * max)) * 100);
+
+  const resultado = { porcentaje };
+  localStorage.setItem("resultadoHuella", JSON.stringify(resultado));
+
+  mostrarResultado(resultado);
+}
+
+function mostrarResultado(resultado) {
+  contenido.innerHTML = `
+    <h1>Tu impacto ambiental</h1>
+    <h2>${resultado.porcentaje}% de impacto positivo</h2>
+
+    <canvas id="grafica"></canvas>
+    <div id="video"></div>
+  `;
+
+  crearGrafica(resultado.porcentaje);
+  mostrarVideo(resultado.porcentaje);
+}
+
+function crearGrafica(porcentaje) {
+  const ctx = document.getElementById("grafica").getContext("2d");
+
+  new Chart(ctx, {
+    type: "bar",
+    data: {
+      labels: ["Impacto Positivo", "Impacto Negativo"],
+      datasets: [{
+        data: [porcentaje, 100 - porcentaje],
+        backgroundColor: ["#4CAF50", "#F44336"]
+      }]
+    },
+    options: {
+      plugins: { legend: { display: false } },
+      scales: {
+        y: { beginAtZero: true, max: 100 }
+      }
+    }
+  });
+}
+
+function mostrarVideo(porcentaje) {
+  const div = document.getElementById("video");
+
+  if (porcentaje > 60) {
+    div.innerHTML = `
+      <h3>⚠️ Tu forma de reciclar puede afectar el futuro</h3>
+      <video controls>
+        <source src="{{ url_for('static', filename='bueno.mp4') }}" type="video/mp4">
+      </video>
+    `;
+  } else {
+    div.innerHTML = `
+      <h3>🌱 Buen reciclaje y su impacto positivo</h3>
+      <video controls>
+        <source src="{{ url_for('static', filename='malo.mp4') }}" type="video/mp4">
+      </video>
+    `;
+  }
+}
+</script>
+
+{% endblock %}

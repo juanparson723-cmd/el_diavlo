@@ -1,0 +1,303 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<title>Eco Flappy</title>
+
+<style>
+body{margin:0;overflow:hidden;background:#000;font-family:Arial}
+canvas{display:none}
+
+.overlay{
+    position:fixed;inset:0;
+    background:rgba(0,0,0,.85);
+    color:white;display:flex;
+    flex-direction:column;
+    align-items:center;
+    justify-content:center;
+    z-index:20
+}
+
+button{
+    padding:14px 28px;
+    font-size:18px;
+    border:none;
+    border-radius:12px;
+    margin:10px;
+    cursor:pointer
+}
+.option{background:#4caf50;color:white}
+.danger{background:#e53935}
+</style>
+</head>
+
+<body>
+
+<div id="menu" class="overlay">
+    <h1>Eco Flappy ♻️</h1>
+    <button onclick="start()">Jugar</button>
+    <button onclick="goHome()">Menú principal</button>
+    <p>Mejor puntuación: <span id="best">0</span></p>
+</div>
+
+<div id="pause" class="overlay" style="display:none">
+    <h2>Pausa ⏸</h2>
+    <button onclick="resume()">Continuar</button>
+    <button onclick="goHome()">Menú</button>
+</div>
+
+<div id="question" class="overlay" style="display:none">
+    <h2 id="qText"></h2>
+    <div id="qOptions"></div>
+    <p id="timer"></p>
+</div>
+
+<div id="endQuestions" class="overlay" style="display:none">
+    <h2>🎉 ¡Felicidades!</h2>
+    <p>¿Activar modo difícil?</p>
+    <button onclick="activateHard()">Modo difícil</button>
+    <button onclick="goHome()">Volver al menú</button>
+</div>
+
+<div id="gameOver" class="overlay" style="display:none">
+    <h2>❌ Has perdido</h2>
+    <button onclick="restart()">Reintentar</button>
+    <button onclick="goHome()">Menú</button>
+</div>
+
+<canvas id="c"></canvas>
+
+<script>
+const c=document.getElementById("c");
+const x=c.getContext("2d");
+c.width=innerWidth;
+c.height=innerHeight;
+
+let bird,pipes,trash,score,speed,gap,run,paused;
+let clouds=[],best=localStorage.getItem("ecoBest")||0;
+let questionIndex=0,questionsActive=true,hardMode=false;
+let questionTimer,shownCongrats=false;
+
+document.getElementById("best").innerText=best;
+
+/* ---------- PREGUNTAS ---------- */
+const questions=[
+{q:"¿Qué residuo es reciclable?",a:["Botella PET","Pañal","Colilla"],ok:0},
+{q:"¿Qué reduce la huella de carbono?",a:["Reciclar","Quemar basura","Desperdiciar agua"],ok:0},
+{q:"¿Qué contenedor es para vidrio?",a:["Verde","Rojo","Negro"],ok:0}
+];
+
+function showQuestion(){
+    if(!questionsActive||questionIndex>=questions.length){
+        if(!shownCongrats){
+            shownCongrats=true;
+            paused=true;
+            document.getElementById("endQuestions").style.display="flex";
+        }
+        return;
+    }
+
+    paused=true;
+    const q=questions[questionIndex];
+    document.getElementById("qText").innerText=q.q;
+    const opt=document.getElementById("qOptions");
+    opt.innerHTML="";
+    document.getElementById("question").style.display="flex";
+
+    q.a.forEach((t,i)=>{
+        let b=document.createElement("button");
+        b.className="option";
+        b.innerText=t;
+        b.onclick=()=>answer(i===q.ok);
+        opt.appendChild(b);
+    });
+
+    let time=6;
+    document.getElementById("timer").innerText="Tiempo: "+time;
+    questionTimer=setInterval(()=>{
+        time--;
+        document.getElementById("timer").innerText="Tiempo: "+time;
+        if(time<=0) lose();
+    },1000);
+}
+
+function answer(correct){
+    clearInterval(questionTimer);
+    document.getElementById("question").style.display="none";
+    if(!correct) lose();
+    score+=5;
+    questionIndex++;
+    paused=false;
+    loop();
+}
+
+function activateHard(){
+    document.getElementById("endQuestions").style.display="none";
+    questionsActive=false;
+    hardMode=true;
+    speed=7;
+    gap=250;
+    paused=false;
+    loop();
+}
+
+/* ---------- JUEGO ---------- */
+function start(){
+    document.getElementById("menu").style.display="none";
+    c.style.display="block";
+
+    bird={x:120,y:c.height/2,v:0,r:22};
+    pipes=[];
+    trash=[];
+    clouds=[];
+    score=0;
+    speed=3.8;
+    gap=300;
+    run=true;
+    paused=false;
+    hardMode=false;
+    questionIndex=0;
+    questionsActive=true;
+    shownCongrats=false;
+
+    for(let i=0;i<5;i++)
+        clouds.push({x:Math.random()*c.width,y:Math.random()*200,s:0.3});
+
+    loop();
+}
+
+function loop(){
+    if(!run||paused) return;
+
+    drawBg();
+    updateBird();
+    updatePipes();
+    updateTrash();
+    drawBird();
+    drawHUD();
+
+    if(questionsActive && score>0 && score%12===0) showQuestion();
+
+    if(hardMode && speed<6) speed+=0.001;
+
+    requestAnimationFrame(loop);
+}
+
+/* ---------- FONDO ---------- */
+function drawBg(){
+    let g=x.createLinearGradient(0,0,0,c.height);
+    g.addColorStop(0,"#b3e5fc");
+    g.addColorStop(1,"#81c784");
+    x.fillStyle=g;
+    x.fillRect(0,0,c.width,c.height);
+
+    clouds.forEach(n=>{
+        n.x-=n.s;
+        if(n.x<-80) n.x=c.width+80;
+        x.fillStyle="rgba(255,255,255,.8)";
+        x.beginPath();
+        x.arc(n.x,n.y,30,0,Math.PI*2);
+        x.fill();
+    });
+}
+
+/* ---------- PLAYER ---------- */
+function drawBird(){
+    x.font="28px Arial";
+    x.fillText("🗑️",bird.x-14,bird.y+10);
+}
+function updateBird(){
+    bird.v+=0.5;
+    bird.y+=bird.v;
+    if(bird.y<0||bird.y>c.height) lose();
+}
+
+/* ---------- PIPES ---------- */
+function updatePipes(){
+    if(pipes.length==0||pipes[pipes.length-1].x<c.width-420)
+        pipes.push({x:c.width,top:Math.random()*(c.height-gap-200)+100,pass:false});
+
+    pipes.forEach(p=>{
+        p.x-=speed;
+        drawPipe(p.x,0,p.top);
+        drawPipe(p.x,p.top+gap,c.height);
+
+        if(hit(p)) lose();
+        if(!p.pass&&p.x+60<bird.x){score++;p.pass=true}
+    });
+
+    pipes=pipes.filter(p=>p.x>-100);
+}
+
+function drawPipe(px,py,h){
+    let gr=x.createLinearGradient(px,0,px+60,0);
+    gr.addColorStop(0,"#1b5e20");
+    gr.addColorStop(1,"#66bb6a");
+    x.fillStyle=gr;
+    x.fillRect(px,py,60,h);
+}
+
+function hit(p){
+    return bird.x+20>p.x &&
+           bird.x-20<p.x+60 &&
+          (bird.y-20<p.top||bird.y+20>p.top+gap);
+}
+
+/* ---------- TRASH ---------- */
+function updateTrash(){
+    if(Math.random()<0.003){
+        trash.push({x:c.width,y:Math.random()*(c.height-200)+100});
+    }
+    trash.forEach(t=>{
+        t.x-=speed;
+        x.font=hardMode?"30px Arial":"26px Arial";
+        x.fillText("🧃",t.x,t.y);
+        if(Math.hypot(bird.x-t.x,bird.y-t.y)<30){
+            score+=2;
+            t.hit=true;
+        }
+    });
+    trash=trash.filter(t=>t.x>-50&&!t.hit);
+}
+
+/* ---------- HUD ---------- */
+function drawHUD(){
+    x.fillStyle="#000";
+    x.font="20px Arial";
+    x.fillText("Puntos: "+score,20,30);
+}
+
+/* ---------- CONTROL ---------- */
+function lose(){
+    run=false;
+    if(score>best){best=score;localStorage.setItem("ecoBest",best)}
+    document.getElementById("gameOver").style.display="flex";
+}
+
+function restart(){
+    document.getElementById("gameOver").style.display="none";
+    start();
+}
+
+function resume(){
+    paused=false;
+    document.getElementById("pause").style.display="none";
+    loop();
+}
+
+function goHome(){
+    window.location.href="/home";
+}
+
+addEventListener("keydown",e=>{
+    if(e.code==="Space") bird.v=-8;
+    if(e.code==="Escape"){
+        paused=true;
+        document.getElementById("pause").style.display="flex";
+    }
+});
+c.addEventListener("click",()=>bird.v=-8);
+</script>
+
+</body>
+</html>

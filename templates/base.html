@@ -1,0 +1,658 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <title>{% block title %}PEC{% endblock %}</title>
+
+    <style>
+        body {
+            font-family: "Segoe UI", system-ui, sans-serif;
+            margin: 0;
+            color: #203528;
+
+    
+            background:
+            linear-gradient(180deg, #94d4a3, #1a2c1d);
+        }     
+
+        
+        h1, h2, h3, p, .nav-item {
+            text-shadow: 1px 1px 4px rgba(0,0,0,0.45);
+        }
+
+    
+        .menu-container {
+        position: fixed;
+        top: 20px;
+        left: 20px;
+        z-index: 20;
+        }
+
+        #menu-toggle {
+        background: transparent;
+        border: none;
+        font-size: 26px;
+        cursor: pointer;
+        color: #254117;
+        text-shadow: 1px 1px 4px rgba(0,0,0,0.4);
+        } 
+
+
+        #side-menu {
+        margin-top: 12px;
+        background: rgba(255,255,255,0.92);
+        border-radius: 18px;
+        padding: 20px;
+        display: none;
+        flex-direction: column;
+        gap: 14px;
+        box-shadow: 0 12px 30px rgba(0,0,0,0.2);
+        }
+
+        #side-menu.show {
+        display: flex;
+        }
+
+        #side-menu .nav-item {
+        text-align: left;
+        font-weight: 600;
+        } 
+
+        .menu-wrapper {
+        position: fixed;
+        top: 20px;
+        left: 20px;
+        z-index: 1000;
+        } 
+
+        #menuBtn {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        background: transparent;
+        border: none;
+        cursor: pointer;
+        }
+
+        #menuBtn img {
+        width: 40px;
+        }
+
+        #arrow {
+        font-size: 18px;
+        transition: transform 0.3s ease;
+        }
+
+        .navbar-slide {
+        display: flex;
+        gap: 20px;
+        padding: 15px 20px;
+        background: rgba(255,255,255,0.92);
+        border-radius: 14px;
+        margin-top: 10px;
+        box-shadow: 0 12px 25px rgba(0,0,0,0.25);
+
+        transform: translateX(-120%);
+        opacity: 0;
+        transition: all 0.4s ease;
+        }
+
+        .menu-wrapper.open .navbar-slide {
+        transform: translateX(0);
+        opacity: 1;
+        }
+
+        .menu-wrapper.open #arrow {
+        transform: rotate(90deg);
+        }
+
+        .nav-item {
+        cursor: pointer;
+        font-weight: 600;
+        }
+
+        .nav-item:hover {
+        color: #2e7d32;
+        }
+
+
+
+        .content {
+            margin-top: 120px;
+            padding: 48px;
+            max-width: 1200px;
+            margin-left: auto;
+            margin-right: auto;
+        }
+
+
+        
+        #chatbot {
+            position: fixed;
+            bottom: 20px;
+            right: 20px;
+            width: 330px;
+            height: 420px;
+            border-radius: 15px;
+            background: white;
+            box-shadow: 0 0 18px #8bc34a;
+            display: none;
+            flex-direction: column;
+            overflow: hidden;
+            z-index: 999;
+        }
+
+        #header {
+            background: #4caf50;
+            color: white;
+            text-align: center;
+            padding: 12px;
+            font-size: 18px;
+            font-weight: bold;
+        }
+
+        #messages {
+            flex: 1;
+            padding: 10px;
+            overflow-y: auto;
+            font-size: 15px;
+        }
+
+        .bot, .user {
+            margin: 8px 0;
+            max-width: 80%;
+            padding: 8px 12px;
+            border-radius: 12px;
+        }
+
+        .bot {
+            background: #c8e6c9;
+            align-self: flex-start;
+        }
+
+        .user {
+            background: #a5d6a7;
+            align-self: flex-end;
+        }
+
+        #inputArea {
+            display: flex;
+            border-top: 1px solid #ddd;
+        }
+
+        #inputArea input {
+            flex: 1;
+            padding: 8px;
+            border: none;
+            outline: none;
+        }
+
+        #inputArea button {
+            width: 60px;
+            background: #4caf50;
+            color: white;
+            border: none;
+            cursor: pointer;
+        }            
+
+        #openChat {
+            position: fixed;
+            bottom: 25px;
+            right: 25px;
+            background: #4caf50;
+            color: white;
+            border-radius: 50%;
+            width: 65px;
+            height: 65px;
+            border: none;
+            font-size: 30px;
+            box-shadow: 0 0 10px #4caf50;
+            cursor: pointer;
+            z-index: 1000;
+        }
+
+
+        .fade-in {
+            opacity: 0;
+            animation: fadeIn 1.2s ease forwards;
+        }
+
+        @keyframes fadeIn {
+            to {
+                opacity: 1;
+            }
+        }
+
+
+        .fade-up {
+           opacity: 0;
+           transform: translateY(30px);
+           animation: fadeUp 1.2s ease forwards;
+        }
+
+        @keyframes fadeUp {
+            to {
+               opacity: 1;
+               transform: translateY(0);
+            }
+        }
+
+
+        .fade-left {
+            opacity: 0;
+            transform: translateX(-40px);
+            animation: fadeLeft 1.2s ease forwards;
+        } 
+
+        @keyframes fadeLeft {
+            to {
+                opacity: 1;
+                transform: translateX(0);
+             }
+        }
+
+        .fade-right {
+            opacity: 0;
+            transform: translateX(40px);
+            animation: fadeRight 1.2s ease forwards;
+        }
+
+        @keyframes fadeRight {
+            to {
+                opacity: 1;
+                transform: translateX(0);
+            }
+        }
+
+
+        .media {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+            gap: 40px;
+            margin-top: 50px;
+            align-items: center;
+        }
+
+        .media img,
+        .media video {
+            width: 100%;
+            max-width: 420px;
+            border-radius: 22px;
+
+            box-shadow: 0 8px 20px rgba(0,0,0,0.12);
+
+            transition: transform 0.4s ease, box-shadow 0.4s ease;
+        }
+
+        .media img:hover,
+        .media video:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 14px 30px rgba(0,0,0,0.18);
+        }
+
+
+        
+        .img-soft {
+             background: transparent;
+             box-shadow: 0 20px 40px rgba(76, 175, 80, 0.25);
+             border-radius: 20px;
+             transition: transform 0.4s ease, box-shadow 0.4s ease;
+        }
+
+        .img-soft:hover {
+             transform: translateY(-8px);
+             box-shadow: 0 30px 55px rgba(76, 175, 80, 0.35);
+        }  
+
+        .img-bg-natural {
+            background: linear-gradient(
+                135deg,
+                #e8f5e9,
+                #f1f8e9
+            );
+            padding: 18px;
+            border-radius: 25px;
+            box-shadow: 0 15px 35px rgba(0,0,0,0.15);
+        }
+
+        .img-blob {
+            position: relative;
+        }
+
+       .img-blob::before {
+           content: "";
+           position: absolute;
+           inset: -20px;
+           background: radial-gradient(
+               circle at top left,
+              #c8e6c9,
+              #e8f5e9
+           );
+           border-radius: 50% 40% 60% 50%;
+           z-index: -1;
+        }
+
+       
+        .fade-in {
+            animation: fadeIn 1.2s ease forwards;
+        }
+
+        .fade-up {
+            opacity: 0;
+            transform: translateY(30px);
+            animation: fadeUp 1.2s ease forwards;
+        }
+
+        .fade-left {
+            opacity: 0;
+            transform: translateX(-40px);
+            animation: fadeLeft 1.2s ease forwards;
+        }
+
+        .fade-right {
+            opacity: 0;
+            transform: translateX(40px);
+            animation: fadeRight 1.2s ease forwards;
+        }  
+
+
+        @keyframes fadeIn {
+           from { opacity: 0; }
+           to { opacity: 1; }
+        }
+
+        @keyframes fadeUp {
+           to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        @keyframes fadeLeft {
+           to {
+                opacity: 1;
+                transform: translateX(0);
+            }
+        }
+
+        @keyframes fadeRight {
+           to {
+                opacity: 1;
+                transform: translateX(0);
+           }
+        }
+
+        .media {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(5px, 1fr));
+            gap: 5px;
+            margin-top: 5px;
+            align-items: center;
+        }
+
+
+        .media img {
+            width: 100%;
+            border-radius: 22px;
+            box-shadow: 0 18px 40px rgba(76,175,80,0.25);
+            transition: transform 0.4s ease, box-shadow 0.4s ease;
+        }
+
+        .media img:hover {
+           transform: translateY(-10px);
+           box-shadow: 0 30px 60px rgba(76,175,80,0.35);
+        }      
+
+
+        .media video {
+           width: 100%;
+           border-radius: 22px;
+           box-shadow: 0 20px 45px rgba(0,0,0,0.25);
+        }
+
+        .section {
+           background: rgba(255,255,255,0.88);
+           padding: 35px;
+           border-radius: 22px;
+           margin-bottom: 60px;
+           box-shadow: 0 8px 22px rgba(0,0,0,0.12);
+        }
+
+        .btn-green {
+          display: inline-block;
+          background: #4caf50;
+          color: white;
+          padding: 14px 26px;
+          border-radius: 14px;
+          font-weight: bold;
+          text-decoration: none;
+          transition: 0.3s;
+        }
+
+        .btn-green:hover {
+          background: #2e7d32;
+          transform: scale(1.03);
+        }
+
+        .btn-danger {
+          background: #d32f2f;
+          color: white;
+          border: none;
+          padding: 12px;
+          border-radius: 12px;
+          font-weight: bold;
+          cursor: pointer;
+        }
+
+        .map-container {
+          width: 100%;
+          height: 320px;
+          border-radius: 20px;
+          overflow: hidden;
+          margin: 25px 0;
+        }
+
+        .map-container iframe {
+          width: 100%;
+          height: 100%;
+          border: none;
+        }  
+
+        textarea, input {
+          width: 100%;
+          padding: 12px;
+          margin: 10px 0 20px;
+          border-radius: 10px;
+          border: 1px solid #ccc;
+        }
+
+        .modal-salida {
+         position: fixed;
+         top: 0;
+         left: 0;
+         width: 100%;
+         height: 100%;
+         background: rgba(0,0,0,0.6);
+         display: none;
+         align-items: center;
+         justify-content: center;
+         z-index: 9999;
+        }
+
+       .modal-salida.activo {
+       display: flex;
+       }
+
+       .modal-contenido {
+        background: white;
+        padding: 25px;
+        border-radius: 15px;
+        max-width: 420px;
+        width: 90%;
+        text-align: center;
+        animation: aparecer 0.4s ease;
+        }
+
+        .modal-botones {
+        margin-top: 20px;
+        display: flex;
+        justify-content: space-around;
+        }
+
+        .modal-botones button {
+         padding: 10px 18px;
+         border-radius: 8px;
+         border: none;
+         cursor: pointer;
+        }
+
+        .btn-cerrar {
+        background: #2e7d32;
+        color: white;
+        padding: 10px 18px;
+        border-radius: 8px;
+        text-decoration: none;
+        }
+
+        @keyframes aparecer {
+            from {
+                transform: scale(0.8);
+                opacity: 0;
+            }
+            to {
+                transform: scale(1);
+                opacity: 1;
+            }
+        }
+
+
+
+    </style>
+
+    {% block extra_css %}{% endblock %}
+</head>
+
+<body>
+
+    
+    <header class="menu-wrapper">
+    <button id="menuBtn">
+        <img src="{{ url_for('static', filename='a.jpg') }}" alt="Menú">
+        <span id="arrow">▶</span>
+    </button>
+
+    <nav class="navbar-slide">
+        <div class="nav-item" onclick="location.href='/home'">Inicio</div>
+        <div class="nav-item" onclick="location.href='/cosa'">¿Qué es?</div>
+        <div class="nav-item" onclick="location.href='/cosa2'">Características</div>
+        <div class="nav-item" onclick="location.href='/cosa3'">Tipos</div>
+        <div class="nav-item" onclick="location.href='/cosa4'">Ejemplos</div>
+        <div class="nav-item" onclick="location.href='/cosa5'">Juego</div>
+        <div class="nav-item" onclick="location.href='/cosa6'">tu huella</div>
+        <div class="nav-item" onclick="location.href='/cosa7'">Camina al futuro</div>
+        <div class="nav-item" onclick="abrirSalida()">Salir</div>
+
+    </nav>
+</header>
+
+<div id="modalSalida" class="modal-salida">
+    <div class="modal-contenido">
+        <h2>Gracias por visitar Ecomundy 💚</h2>
+        <p>Tu participación ayuda al cuidado del medio ambiente. </p>
+        <p>en caso </p>
+
+        <h3>En caso de dudas o error puede redactar un correo con su queja o visitar nuestro google sites</h3>
+        <button href="https://sites.google.com/view/cosmovision-fradjae/p%C3%A1gina-principal">google sites</button>
+        <p>dalf</p>
+
+        <div class="modal-botones">
+            <button onclick="cerrarSalida()">Cancelar</button>
+            <a href="/logout" class="btn-cerrar">Cerrar sesión</a>
+        </div>
+    </div>
+</div>
+
+
+
+
+    <div class="content">
+        {% block content %}{% endblock %}
+    </div>
+
+{% if session.get("user_id") %}
+
+<button id="openChat">💬</button>
+
+<div id="chatbot">
+    <div id="header">GL-Chat 💚</div>
+    <div id="messages"></div>
+
+    <div id="inputArea">
+        <input type="text" id="userInput" placeholder="Escribe aquí...">
+        <button onclick="sendMessage()">OK</button>
+    </div>
+</div>
+
+{% endif %}
+
+
+
+<script>
+    const botResponses = {
+        "hola": "¡Hola! soy gl-chat tu glosario de confianza puedes escribir lo siguiente y lo contestare, plastico, vidrio, metal, reciclaje, y la despedida con adios",
+        "plástico": "El plástico PET puede reciclarse muchas veces ♻.",
+        "vidrio": "El vidrio es 100% reciclable 🍾.",
+        "metal": "El aluminio ahorra 95% de energía ⚙.",
+        "reciclaje": "El reciclaje inteligente usa tecnología 💡",
+        "adiós": "¡Cuida el planeta! 💚🌍"
+    };
+
+    document.getElementById("openChat").onclick = () => {
+        const chat = document.getElementById("chatbot");
+        chat.style.display = chat.style.display === "none" ? "flex" : "none";
+    };
+
+    function sendMessage() {
+        const input = document.getElementById("userInput");
+        const msg = input.value.toLowerCase();
+        if (!msg) return;
+
+        addMessage(msg, "user");
+        const response = botResponses[msg] || "porfavor ingresa un concepto valido🌱";
+        setTimeout(() => addMessage(response, "bot"), 500);
+        input.value = "";
+    }
+
+    function addMessage(text, sender) {
+        const box = document.getElementById("messages");
+        const div = document.createElement("div");
+        div.className = sender;
+        div.innerText = text;
+        box.appendChild(div);
+        box.scrollTop = box.scrollHeight;
+    }
+
+</script>
+<script>
+document.addEventListener("DOMContentLoaded", () => {
+    const btn = document.getElementById("menuBtn");
+    const wrapper = document.querySelector(".menu-wrapper");
+
+    btn.addEventListener("click", () => {
+        wrapper.classList.toggle("open");
+    });
+});
+</script>
+<script>
+function abrirSalida() {
+    document.getElementById("modalSalida").classList.add("activo");
+}
+
+function cerrarSalida() {
+    document.getElementById("modalSalida").classList.remove("activo");
+}
+</script>
+
+
+</body>
+</html>

@@ -1,0 +1,75 @@
+{% extends "base.html" %}
+
+{% block extra_css %}
+<style>
+/* Fondo de sección */
+.section-bg {
+    min-height: 100vh;
+    padding: 160px 60px;
+    background-size: cover;
+    background-position: center;
+    background-attachment: fixed;
+    position: relative;
+}
+
+/* Sombra para que no se pierda el texto */
+.section-bg::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: rgba(0, 0, 0, 0.45);
+    z-index: 0;
+}
+
+/* Contenido real */
+.section-content {
+    position: relative;
+    z-index: 1;
+    color: #eaffea;
+    max-width: 900px;
+}
+
+/* Media */
+.media {
+    margin-top: 50px;
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+    gap: 30px;
+}
+
+.media img,
+.media video {
+    width: 100%;
+    border-radius: 16px;
+    box-shadow: 0 12px 30px rgba(0,0,0,0.35);
+}
+</style>
+{% endblock %}
+
+{% block content %}
+
+    <div class="section-bg"
+         style="background-image: url('{{ url_for('static', filename='cosa.jpg') }}');">
+    <div class="section-content">
+        
+<h1 class="fade-in">Características</h1>
+
+<p class="fade-up">
+El reciclaje inteligente es la forma de combinar, 
+la inteligencia artificial o otras medidas de tecnologias para poder
+hacer el reciclaje de forma mas eficiente y poder mantener un estilo
+de vida que ayude al medio ambiente y a el proceso de reciclado.
+</p>
+
+<section class="media">
+
+    <img src="{{ url_for('static', filename='ia1.jpg') }}"
+         class="fade-left"
+         alt="IA imagen 1">
+
+    <video controls class="fade-up">
+        <source src="{{ url_for('static', filename='ia.mp4') }}" type="video/mp4">
+    </video>
+
+</section>
+{% endblock %}
